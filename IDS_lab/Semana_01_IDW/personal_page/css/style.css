@@ -17,7 +17,7 @@ h1 {
   font-family: Helvetica, Geneva, Arial, SunSans-Regular, sans-serif;
 }
 ul.navbar li {
-  background: white;
+  background: rgb(242, 129, 129);
   margin: 0.5em 0;
   padding: 0.3em;
   border-right: 1em solid black;
