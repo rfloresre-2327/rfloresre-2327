@@ -1,0 +1,24 @@
+.hero-content {
+    display: flex;
+    flex-direction: column; 
+    align-items: center;
+    gap: 2rem;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    .hero-content {
+        flex-direction: row; 
+        text-align: left;
+    }
+    .hero-text, .hero-image {
+        flex: 1;
+    }
+}
+
+.courses-grid {
+    display: grid;
+
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+    gap: 1.5rem;
+}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Web de Gestión Académica</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Gestión Académica</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMobile">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMobile">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link active" href="#">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#cursos">Cursos</a></li>
+                </ul>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-light" type="button">Iniciar Sesión</button>
+                    <button class="btn btn-primary" type="button">Registrarse</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section container my-5">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Impulsa tu futuro académico</h1>
+                <p>Únete a nuestra plataforma líder en educación superior. Gestiona tus cursos, horarios y rendimiento desde un solo lugar.</p>
+                <button class="btn btn-success btn-lg">Comenzar ahora</button>
+            </div>
+            <div class="hero-imagen">
+                <img src="javapara-estudiantes.png">
+            </div>
+        </div>
+    </section>
+
+    <section id="cursos" class="container my-5">
+        <h2 class="text-center mb-4">Catálogo de Cursos</h2>
+        <div class="courses-grid">
+           
+            <div class="card"><div class="card-body"><h5>Desarrollo Web</h5><p>Aprende HTML, CSS y JS.</p></div></div>
+            <div class="card"><div class="card-body"><h5>Base de Datos</h5><p>Diseño y gestión en SQL.</p></div></div>
+            <div class="card"><div class="card-body"><h5>Ingeniería de Software</h5><p>Metodologías ágiles.</p></div></div>
+            <div class="card"><div class="card-body"><h5>Inteligencia Artificial</h5><p>Redes neuronales y ML.</p></div></div>
+            <div class="card"><div class="card-body"><h5>Redes de Computadoras</h5><p>Protocolos y seguridad.</p></div></div>
+            <div class="card"><div class="card-body"><h5>Sistemas Operativos</h5><p>Arquitectura y procesos.</p></div></div>
+        </div>
+    </section>
+
+    
+    <section class="bg-light py-5 mb-4">
+        <div class="container">
+            <h2 class="text-center mb-4">Noticias y Eventos</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Hackathon 2026</h5>
+                            <p class="card-text">Participa en la competencia de programación más grande de la universidad.</p>
+                            
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#eventoModal">
+                                Más información
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <div class="modal fade" id="eventoModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detalles del Hackathon</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    El evento se llevará a cabo el próximo fin de semana. Habrá premios para los tres primeros puestos y oportunidades de networking.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

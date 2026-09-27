@@ -7,7 +7,7 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f4f6f9;
+    background-color: #c5f8bb;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -16,12 +16,12 @@ body {
 }
 
 .card {
-    background-color: #ffffff;
+    background-color: #f1fc70;
     width: 100%;
     max-width: 650px;
     padding: 30px;
     border-radius: 8px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 15px rgba(36, 21, 198, 0.1);
 }
 
 h2 {
@@ -31,7 +31,7 @@ h2 {
 }
 
 fieldset {
-    border: 1px solid #d1d5db;
+    border: 1px solid #4ad0f9;
     border-radius: 6px;
     padding: 20px;
     margin-bottom: 20px;
@@ -67,7 +67,7 @@ select,
 textarea {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid #d1d5db;
+    border: 1px solid #f15507;
     border-radius: 4px;
     font-size: 14px;
     transition: all 0.3s ease;
