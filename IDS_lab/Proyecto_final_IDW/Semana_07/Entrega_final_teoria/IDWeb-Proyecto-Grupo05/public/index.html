@@ -1,401 +1,382 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CONSTRUTECH G05: Acabados de Construcción, Adhesivos, Selladores y Cintas, Ascensores y Elevadores.">
-  <title>CONSTRUTECH G05 | Acabados, Adhesivos y Elevadores</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONSTRUTECH G05 — Materiales, Ofertas y Gestión Empresarial</title>
+  <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
-
-  <header class="sticky-top">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-      <div class="container">
-        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
-          <i class="bi bi-building-gear text-warning fs-4"></i>
-          <span>CONSTRUTECH <span class="text-warning">G05</span></span>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Alternar navegación">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="mainNavbar">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-            <li class="nav-item"><a class="nav-link active" href="#inicio">Inicio</a></li>
-            <li class="nav-item"><a class="nav-link" href="#especialidades">Especialidades</a></li>
-            <li class="nav-item"><a class="nav-link" href="#catalogo">Catálogo Técnico</a></li>
-            <li class="nav-item"><a class="nav-link" href="#cotizador">Cotizador de Obra</a></li>
-          </ul>
-
-          <div id="auth-buttons" class="d-flex gap-2">
-            <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#loginModal">
-              <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
-            </button>
-            <button class="btn btn-warning btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#registerModal">
-              <i class="bi bi-person-plus"></i> Registrarse
-            </button>
-          </div>
-
-          <div id="user-panel" class="d-none align-items-center gap-3 text-white">
-            <span class="small">
-              <i class="bi bi-person-check-fill text-warning"></i>
-              <strong id="user-display-name">Usuario</strong>
-            </span>
-            <button id="btn-ver-perfil" class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#profileModal">
-              Mi Perfil y Cotizaciones
-            </button>
-            <button id="btn-logout" class="btn btn-danger btn-sm">
-              <i class="bi bi-box-arrow-right"></i> Salir
-            </button>
-          </div>
-        </div>
+  <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand" onclick="irInicio()">
+        <span class="brand-icon">🏗️</span>
+        <span class="brand-name">CONSTRUTECH <span class="brand-accent">G05</span></span>
       </div>
-    </nav>
+
+      <!-- Menú Cliente -->
+      <nav id="nav-cliente" class="nav-links">
+        <a href="#catalogo-section">Catálogo y Ofertas</a>
+        <a href="#tiendas-section">Nuestras Tiendas</a>
+        <a href="#mis-compras-section" id="link-mis-compras" class="hidden">Mis Compras</a>
+        <button id="btn-abrir-carrito" class="btn-cart" onclick="abrirModalCarrito()">
+          🛒 Carrito (<span id="cart-count">0</span>)
+        </button>
+      </nav>
+
+      <!-- Menú Exclusivo Admin / Super Admin -->
+      <nav id="nav-admin" class="nav-links hidden">
+        <span id="badge-rol-admin" class="role-badge">PANEL GERENCIAL</span>
+        <button class="btn-outline" onclick="cargarDashboardAdmin()">🔄 Actualizar Datos</button>
+      </nav>
+
+      <!-- Zona de Usuario / Login -->
+      <div id="auth-buttons" class="auth-zone">
+        <button class="btn-outline" onclick="abrirModalAuth('login')">Iniciar Sesión</button>
+        <button class="btn-primary" onclick="abrirModalAuth('register')">Registrarse</button>
+      </div>
+
+      <div id="user-logged-zone" class="auth-zone hidden">
+        <span id="user-greeting" class="user-greeting"></span>
+        <button class="btn-danger-sm" onclick="cerrarSesion()">Salir</button>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <section id="inicio" class="hero-section">
-      <div class="container hero-flex">
-        <div class="hero-text">
-          <span class="badge bg-warning text-dark mb-2 px-3 py-2 fw-semibold">INGENIERÍA Y CONSTRUCCIÓN 2026</span>
-          <h1 class="display-5 fw-bold mb-3">Acabados Arquitectónicos, Adhesivos Técnicos y Transporte Vertical</h1>
-          <p class="lead mb-4">
-            Proveemos materiales certificados y servicios especializados de instalación para edificaciones residenciales, comerciales e industriales en todo el Perú.
-          </p>
-          <div class="d-flex flex-wrap gap-3">
-            <a href="#catalogo" class="btn btn-warning btn-lg fw-bold">Explorar Catálogo</a>
-            <a href="#cotizador" class="btn btn-outline-light btn-lg">Armar Presupuesto</a>
+  <!-- =======================================================================
+       INTERFAZ 1: PORTAL EXCLUSIVO PARA CLIENTES (TIENDA, OFERTAS Y CARRITO)
+       ======================================================================= -->
+  <main id="vista-cliente">
+    <!-- Hero Banner -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="pill-tag">INGENIERÍA Y CONSTRUCCIÓN 2026</span>
+          <h1>Acabados Arquitectónicos, Adhesivos Técnicos y Transporte Vertical</h1>
+          <p>Aprovecha nuestras ofertas técnicas vigentes. Compra en línea y elige entre <strong>recojo gratuito en tienda</strong> o <strong>entrega directa en tu obra</strong>.</p>
+          <div class="hero-actions">
+            <a href="#catalogo-section" class="btn-primary">Ver Catálogo y Ofertas</a>
+            <button class="btn-outline" onclick="abrirModalCarrito()">Revisar mi Carrito</button>
           </div>
         </div>
-
-        <div class="hero-card-box">
-          <div class="p-4 rounded-3 bg-dark bg-opacity-75 border border-secondary text-white">
-            <h2 class="h5 text-warning mb-3"><i class="bi bi-shield-check"></i> Estándares y Normativa</h2>
-            <ul class="list-unstyled mb-0 small d-flex flex-column gap-2">
-              <li><i class="bi bi-check2-circle text-warning"></i> Norma Técnica E.070 y EM.070 (Transporte Vertical)</li>
-              <li><i class="bi bi-check2-circle text-warning"></i> Selladores poliuretánicos bajo certificación ASTM C920</li>
-              <li><i class="bi bi-check2-circle text-warning"></i> Recubrimientos epóxicos y microcementos de alta durabilidad</li>
-              <li><i class="bi bi-check2-circle text-warning"></i> Soporte técnico en obra y mantenimiento preventivo 24/7</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="especialidades" class="py-5 bg-light">
-      <div class="container">
-        <div class="text-center mb-5">
-          <h2 class="fw-bold">Nuestras Líneas de Especialización</h2>
-          <p class="text-muted">Soluciones integrales divididas en tres divisiones técnicas de ingeniería</p>
-        </div>
-
-        <div class="row g-4">
-          <article class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm specialty-card">
-              <div class="card-body p-4">
-                <div class="icon-box bg-warning bg-opacity-25 text-warning mb-3">
-                  <i class="bi bi-layers-half fs-3"></i>
-                </div>
-                <h3 class="h5 fw-bold">1. Acabados de Construcción</h3>
-                <p class="text-muted small">
-                  Porcelanatos líquidos epóxicos, microcemento alisado, enchapes arquitectónicos y revestimientos de alto tránsito para proyectos modernos.
-                </p>
-              </div>
-            </div>
-          </article>
-
-          <article class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm specialty-card">
-              <div class="card-body p-4">
-                <div class="icon-box bg-warning bg-opacity-25 text-warning mb-3">
-                  <i class="bi bi-droplet-half fs-3"></i>
-                </div>
-                <h3 class="h5 fw-bold">2. Adhesivos, Selladores y Cintas</h3>
-                <p class="text-muted small">
-                  Selladores elastoméricos de poliuretano, siliconas estructurales, anclajes químicos y cintas VHB para fachadas cortina y juntas sísmicas.
-                </p>
-              </div>
-            </div>
-          </article>
-
-          <article class="col-md-4">
-            <div class="card h-100 border-0 shadow-sm specialty-card">
-              <div class="card-body p-4">
-                <div class="icon-box bg-warning bg-opacity-25 text-warning mb-3">
-                  <i class="bi bi-arrow-down-up fs-3"></i>
-                </div>
-                <h3 class="h5 fw-bold">3. Ascensores y Elevadores</h3>
-                <p class="text-muted small">
-                  Suministro, montaje electromecánico, modernización y mantenimiento preventivo de ascensores panorámicos, montacargas y plataformas.
-                </p>
-              </div>
-            </div>
-          </article>
+        <div class="hero-card">
+          <h3>🔥 Ofertas Activas Hoy</h3>
+          <p>Descuentos directos en recubrimientos epóxicos, pegamentos flexibles y equipos de elevación.</p>
+          <ul class="check-list">
+            <li>✔ Precios promocionales aplicados automáticamente</li>
+            <li>✔ 3 sedes físicas en Arequipa para recojo inmediato</li>
+            <li>✔ Delivery programado con tarifa transparente por distrito</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <section id="catalogo" class="py-5">
-      <div class="container">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-          <div>
-            <h2 class="fw-bold mb-1">Catálogo de Productos y Servicios</h2>
-            <p class="text-muted mb-0">Datos persistidos en PostgreSQL • Filtre por especialidad o agregue a su cotización</p>
-          </div>
-
-          <div class="d-flex flex-wrap gap-2">
-            <select id="filter-category" class="form-select form-select-sm w-auto" aria-label="Filtrar por categoría">
-              <option value="Todas">Todas las especialidades</option>
-              <option value="Acabados de Construcción">Acabados de Construcción</option>
-              <option value="Adhesivos, selladores y cintas">Adhesivos, selladores y cintas</option>
-              <option value="Ascensores y Elevadores">Ascensores y Elevadores</option>
-            </select>
-            <input type="search" id="search-input" class="form-control form-control-sm w-auto" placeholder="Buscar producto o código...">
-            <button id="btn-open-new-product" class="btn btn-dark btn-sm d-none" data-bs-toggle="modal" data-bs-target="#newProductModal">
-              <i class="bi bi-plus-circle"></i> Nuevo Ítem (Admin)
-            </button>
-          </div>
+    <!-- Catálogo con Filtros -->
+    <section id="catalogo-section" class="container section-block">
+      <div class="section-header">
+        <div>
+          <h2>Catálogo Técnico y Ofertas</h2>
+          <p>Selecciona materiales y agrégalos a tu carrito de compra.</p>
         </div>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="filtrarCatalogo('TODOS', this)">Todos</button>
+          <button class="filter-btn" onclick="filtrarCatalogo('OFERTAS', this)">🔥 Solo Ofertas</button>
+          <button class="filter-btn" onclick="filtrarCatalogo('Acabados Arquitectónicos', this)">Acabados</button>
+          <button class="filter-btn" onclick="filtrarCatalogo('Adhesivos Técnicos', this)">Adhesivos</button>
+          <button class="filter-btn" onclick="filtrarCatalogo('Transporte Vertical', this)">Transporte Vertical</button>
+        </div>
+      </div>
 
-        <div id="catalog-grid" class="catalog-grid"></div>
+      <div id="grid-productos" class="product-grid">
+        <p class="loading-text">Cargando catálogo desde Supabase...</p>
       </div>
     </section>
 
-    <section id="cotizador" class="py-5 bg-light border-top">
-      <div class="container">
-        <div class="row g-4">
-          <div class="col-lg-8">
-            <div class="card border-0 shadow-sm">
-              <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                <h3 class="h6 mb-0"><i class="bi bi-calculator text-warning"></i> Lista de Materiales y Servicios Seleccionados</h3>
-                <button id="btn-clear-quote" class="btn btn-outline-light btn-sm">Vaciar Lista</button>
-              </div>
-              <div class="card-body">
-                <div class="table-responsive">
-                  <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                      <tr>
-                        <th>Código</th>
-                        <th>Descripción</th>
-                        <th>Precio Unit.</th>
-                        <th>Cantidad</th>
-                        <th>Subtotal</th>
-                        <th>Acción</th>
-                      </tr>
-                    </thead>
-                    <tbody id="quote-table-body"></tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
+    <!-- Ubicación de Tiendas Físicas -->
+    <section id="tiendas-section" class="container section-block">
+      <h2>Nuestras Tiendas y Puntos de Recojo en Arequipa</h2>
+      <p class="section-sub">Puedes recoger tu pedido sin costo adicional en cualquiera de nuestras sedes:</p>
+      <div id="grid-tiendas" class="stores-grid"></div>
+    </section>
 
-          <div class="col-lg-4">
-            <div class="card border-0 shadow-sm">
-              <div class="card-header bg-warning text-dark fw-bold">
-                Resumen de Cotización Formal
-              </div>
-              <div class="card-body">
-                <form id="quote-submit-form">
-                  <div class="mb-3">
-                    <label for="project-name" class="form-label fw-semibold">Nombre de la Obra / Proyecto:</label>
-                    <input type="text" id="project-name" class="form-control" required minlength="5" placeholder="Ej. Residencial Cayma Tower">
-                  </div>
-                  <div class="d-flex justify-content-between mb-2">
-                    <span>Subtotal:</span>
-                    <strong id="quote-subtotal">S/ 0.00</strong>
-                  </div>
-                  <div class="d-flex justify-content-between mb-2 text-muted small">
-                    <span>IGV (18%):</span>
-                    <span id="quote-igv">S/ 0.00</span>
-                  </div>
-                  <hr>
-                  <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
-                    <span>Total Estimado:</span>
-                    <span id="quote-total" class="text-primary">S/ 0.00</span>
-                  </div>
-                  <button type="submit" class="btn btn-dark w-100 fw-semibold">
-                    <i class="bi bi-send-check"></i> Registrar Cotización en BD
-                  </button>
-                  <p class="form-text mt-2 text-center">
-                    * Requiere iniciar sesión para guardar en PostgreSQL.
-                  </p>
-                </form>
-              </div>
+    <!-- Historial de Compras del Cliente -->
+    <section id="mis-compras-section" class="container section-block hidden">
+      <h2>Mis Compras Realizadas</h2>
+      <div id="lista-mis-compras" class="orders-list"></div>
+    </section>
+  </main>
+
+  <!-- =======================================================================
+       INTERFAZ 2: PANEL EXCLUSIVO PARA ADMINISTRADORES Y GERENTE GENERAL
+       ======================================================================= -->
+  <main id="vista-admin" class="container section-block hidden">
+    <div class="admin-header-banner">
+      <div>
+        <h1 id="admin-titulo-panel">Panel de Control Administrativo</h1>
+        <p id="admin-subtitulo-panel">Monitoreo de ventas, rotación de inventario, clientes y ofertas.</p>
+      </div>
+    </div>
+
+    <!-- KPIs Principales -->
+    <div id="admin-kpis" class="kpi-grid"></div>
+
+    <!-- Pestañas de Gestión -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" onclick="cambiarTabAdmin('tab-inventario', this)">📦 Stock, Ofertas y Productos</button>
+      <button class="tab-btn" onclick="cambiarTabAdmin('tab-analitica', this)">📊 Más/Menos Vendidos y Ventas</button>
+      <button class="tab-btn" onclick="cambiarTabAdmin('tab-clientes', this)">👥 Clientes Nuevos y Top Consumo</button>
+      <button id="btn-tab-superadmin" class="tab-btn super-tab hidden" onclick="cambiarTabAdmin('tab-gerencia', this)">👑 Gerencia: Administradores</button>
+    </div>
+
+    <!-- TAB 1: INVENTARIO, REABASTECIMIENTO Y OFERTAS -->
+    <section id="tab-inventario" class="admin-tab-content">
+      <div class="admin-split">
+        <div class="panel-box">
+          <h3>⚠️ Alertas de Stock Bajo (Reabastecer)</h3>
+          <div id="lista-stock-bajo"></div>
+        </div>
+        <div class="panel-box">
+          <h3>➕ Agregar Nuevo Producto al Catálogo</h3>
+          <form id="form-nuevo-producto" onsubmit="crearProductoAdmin(event)" class="compact-form">
+            <div class="form-row">
+              <input type="text" id="prod-codigo" placeholder="Código (ej. ACA-010)" required />
+              <select id="prod-categoria" required>
+                <option value="Acabados Arquitectónicos">Acabados Arquitectónicos</option>
+                <option value="Adhesivos Técnicos">Adhesivos Técnicos</option>
+                <option value="Transporte Vertical">Transporte Vertical</option>
+              </select>
             </div>
-          </div>
+            <input type="text" id="prod-nombre" placeholder="Nombre del material o equipo" required />
+            <input type="text" id="prod-unidad" placeholder="Unidad (ej. Bolsa 25kg, Galón, Equipo)" required />
+            <textarea id="prod-descripcion" placeholder="Descripción técnica detallada..." rows="2" required></textarea>
+            <div class="form-row">
+              <input type="number" step="0.01" id="prod-costo" placeholder="Costo Compra (S/)" required />
+              <input type="number" step="0.01" id="prod-precio" placeholder="Precio Venta (S/)" required />
+              <input type="number" id="prod-stock" placeholder="Stock Inicial" required />
+            </div>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="prod-en-oferta" onchange="document.getElementById('prod-precio-oferta').disabled = !this.checked" />
+              Activar Oferta Promocional
+            </label>
+            <input type="number" step="0.01" id="prod-precio-oferta" placeholder="Precio de Oferta (S/)" disabled />
+            <button type="submit" class="btn-primary full-width">Guardar Producto</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel-box mt-2">
+        <h3>Gestión Completa de Inventario, Precios y Ofertas</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Precio Normal</th>
+                <th>Oferta</th>
+                <th>Stock Actual</th>
+                <th>Acciones Rápidas (Reabastecer / Oferta)</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-inventario-admin"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ANALÍTICA DE PRODUCTOS Y VENTAS -->
+    <section id="tab-analitica" class="admin-tab-content hidden">
+      <div class="admin-split">
+        <div class="panel-box">
+          <h3>🏆 Productos Más Vendidos</h3>
+          <div id="lista-mas-vendidos"></div>
+        </div>
+        <div class="panel-box">
+          <h3>📉 Productos Menos Vendidos (Candidatos a Oferta)</h3>
+          <div id="lista-menos-vendidos"></div>
+        </div>
+      </div>
+
+      <div class="panel-box mt-2">
+        <h3>🧾 Historial General de Ventas Realizadas</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th># Orden</th>
+                <th>Cliente</th>
+                <th>Modalidad</th>
+                <th>Destino / Distrito</th>
+                <th>Envío</th>
+                <th>Total Cobrado</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-ventas-admin"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CLIENTES NUEVOS Y LOS QUE MÁS CONSUMEN -->
+    <section id="tab-clientes" class="admin-tab-content hidden">
+      <div class="admin-split">
+        <div class="panel-box">
+          <h3>💎 Clientes que Más Consumen y su Producto Favorito</h3>
+          <div id="lista-top-clientes"></div>
+        </div>
+        <div class="panel-box">
+          <h3>🆕 Usuarios Registrados Recientemente</h3>
+          <div id="lista-usuarios-nuevos"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXCLUSIVO GERENTE GENERAL (SUPER_ADMIN) -->
+    <section id="tab-gerencia" class="admin-tab-content hidden">
+      <div class="panel-box super-box">
+        <h3>👑 Control Supremo de Roles (Aprobar, Agregar o Quitar Administradores)</h3>
+        <p>Solo tú como <strong>Gerente General (SUPER_ADMIN)</strong> puedes otorgar o revocar privilegios de Administrador.</p>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Correo Electrónico</th>
+                <th>Rol Actual</th>
+                <th>Solicitud</th>
+                <th>Decisión de Gerencia</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-gerencia-roles"></tbody>
+          </table>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="bg-dark text-light py-4 mt-auto">
-    <div class="container">
-      <div class="row gy-3 align-items-center">
-        <div class="col-md-6">
-          <h4 class="h6 text-warning fw-bold mb-1">CONSTRUTECH GRUPO 05 - Ingeniería de Sistemas UNSA</h4>
-          <p class="small text-secondary mb-0">
-            Integrantes: Mejía Ocsa Lucio Pablo • Mamani Laura Anderson Jeimy • Flores Reyes Ricardo Raúl • Huarsaya Vizcarra Carlos Manuel
-          </p>
+  <!-- =======================================================================
+       MODAL DE INICIO DE SESIÓN Y REGISTRO (CON OJITO EN CONTRASEÑA)
+       ======================================================================= -->
+  <div id="modal-auth" class="modal hidden">
+    <div class="modal-card">
+      <button class="modal-close" onclick="cerrarModalAuth()">✕</button>
+      <div class="modal-tabs">
+        <button id="tab-login-btn" class="active" onclick="cambiarModoAuth('login')">Iniciar Sesión</button>
+        <button id="tab-register-btn" onclick="cambiarModoAuth('register')">Crear Cuenta</button>
+      </div>
+
+      <!-- Formulario Login -->
+      <form id="form-login" onsubmit="enviarLogin(event)">
+        <label for="login-email">Correo Electrónico</label>
+        <input type="email" id="login-email" required placeholder="tu.correo@ejemplo.com" />
+
+        <label for="login-password">Contraseña</label>
+        <div class="password-wrapper">
+          <input type="password" id="login-password" required placeholder="Ingresa tu contraseña" />
+          <button type="button" class="toggle-eye" onclick="togglePassword('login-password', this)" aria-label="Mostrar contraseña">👁️</button>
         </div>
-        <div class="col-md-6 text-md-end small text-secondary">
-          <p class="mb-0">Arequipa, Perú &copy; 2026 - Introducción al Desarrollo Web (2026-B)</p>
+
+        <button type="submit" class="btn-primary full-width mt-1">Entrar a la Plataforma</button>
+      </form>
+
+      <!-- Formulario Registro -->
+      <form id="form-register" class="hidden" onsubmit="enviarRegistro(event)">
+        <label for="reg-nombre">Nombre Completo</label>
+        <input type="text" id="reg-nombre" required placeholder="Ej. Juan Pérez" />
+
+        <label for="reg-email">Correo Electrónico</label>
+        <input type="email" id="reg-email" required placeholder="correo@ejemplo.com" />
+
+        <label for="reg-password">Contraseña (mínimo 6 caracteres)</label>
+        <div class="password-wrapper">
+          <input type="password" id="reg-password" minlength="6" required placeholder="Crea una contraseña segura" />
+          <button type="button" class="toggle-eye" onclick="togglePassword('reg-password', this)" aria-label="Mostrar contraseña">👁️</button>
+        </div>
+
+        <label class="checkbox-inline mt-1">
+          <input type="checkbox" id="reg-solicita-admin" />
+          Solicitar acceso como Administrador (requiere aprobación de Gerencia)
+        </label>
+
+        <button type="submit" class="btn-primary full-width mt-1">Registrarme como Cliente</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL DEL CARRITO DE COMPRAS (CON RECOJO EN TIENDA O ENVÍO A DOMICILIO)
+       ======================================================================= -->
+  <div id="modal-carrito" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="modal-close" onclick="cerrarModalCarrito()">✕</button>
+      <h2>🛒 Tu Carrito de Compra</h2>
+
+      <div id="carrito-items-container"></div>
+
+      <!-- Modalidad de Entrega -->
+      <div class="delivery-box">
+        <h4>Modalidad de Entrega</h4>
+        <div class="delivery-options">
+          <label class="radio-card">
+            <input type="radio" name="tipo_entrega" value="TIENDA" checked onchange="actualizarVistaEntrega()" />
+            <span>🏪 Recojo en Tienda (Gratis S/ 0.00)</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="tipo_entrega" value="DOMICILIO" onchange="actualizarVistaEntrega()" />
+            <span>🚚 Entrega a Domicilio / Obra (+ Envío)</span>
+          </label>
+        </div>
+
+        <!-- Opciones si elige TIENDA -->
+        <div id="bloque-recojo-tienda" class="mt-1">
+          <label for="select-tienda">Elige la sede donde recogerás tus materiales:</label>
+          <select id="select-tienda"></select>
+        </div>
+
+        <!-- Opciones si elige DOMICILIO -->
+        <div id="bloque-envio-domicilio" class="hidden mt-1">
+          <label for="select-distrito">Distrito de entrega en Arequipa:</label>
+          <select id="select-distrito" onchange="renderizarCarrito()">
+            <option value="Cercado">Cercado (Envío: S/ 20.00)</option>
+            <option value="Yanahuara">Yanahuara (Envío: S/ 20.00)</option>
+            <option value="Cayma">Cayma (Envío: S/ 25.00)</option>
+            <option value="José Luis Bustamante y Rivero">J.L. Bustamante y Rivero (Envío: S/ 25.00)</option>
+            <option value="Sachaca">Sachaca (Envío: S/ 25.00)</option>
+            <option value="Miraflores">Miraflores (Envío: S/ 25.00)</option>
+            <option value="Alto Selva Alegre">Alto Selva Alegre (Envío: S/ 28.00)</option>
+            <option value="Cerro Colorado">Cerro Colorado (Envío: S/ 30.00)</option>
+            <option value="Paucarpata">Paucarpata (Envío: S/ 30.00)</option>
+            <option value="Socabaya">Socabaya (Envío: S/ 32.00)</option>
+            <option value="Characato">Characato (Envío: S/ 40.00)</option>
+            <option value="Yura">Yura (Envío: S/ 45.00)</option>
+            <option value="La Joya">La Joya (Envío: S/ 65.00)</option>
+          </select>
+          <label for="input-direccion" class="mt-1">Dirección exacta y referencia:</label>
+          <input type="text" id="input-direccion" placeholder="Ej. Urb. Los Cedros Mz B Lt 4, frente al parque" />
         </div>
       </div>
+
+      <!-- Resumen Económico -->
+      <div id="carrito-resumen" class="cart-summary"></div>
+
+      <div class="cart-actions">
+        <button class="btn-outline" onclick="vaciarCarrito()">Vaciar Carrito</button>
+        <button class="btn-primary" onclick="confirmarCompra()">Confirmar Compra Ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>CONSTRUTECH G05 — Ingeniería y Construcción | Arequipa, Perú | Desplegado en la Nube</p>
     </div>
   </footer>
 
-  <!-- MODAL INICIO DE SESIÓN -->
-  <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <form id="login-form">
-          <div class="modal-header bg-dark text-white">
-            <h5 class="modal-title" id="loginModalLabel">Iniciar Sesión</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-          </div>
-          <div class="modal-body">
-            <div id="login-alert" class="alert d-none" role="alert"></div>
-            <div class="mb-3">
-              <label for="login-email" class="form-label">Correo Electrónico:</label>
-              <input type="email" id="login-email" class="form-control" required placeholder="ingeniero@empresa.pe">
-            </div>
-            <div class="mb-3">
-              <label for="login-password" class="form-label">Contraseña:</label>
-              <input type="password" id="login-password" class="form-control" required minlength="8" placeholder="••••••••">
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-            <button type="submit" class="btn btn-warning fw-bold">Ingresar</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL REGISTRO DE USUARIO -->
-  <div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <form id="register-form">
-          <div class="modal-header bg-dark text-white">
-            <h5 class="modal-title" id="registerModalLabel">Registro de Cliente / Constructora</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-          </div>
-          <div class="modal-body">
-            <div id="register-alert" class="alert d-none" role="alert"></div>
-            <fieldset>
-              <legend class="fs-6 fw-bold text-muted border-bottom pb-1">Datos del Solicitante</legend>
-              <div class="mb-3">
-                <label for="reg-nombre" class="form-label">Nombre Completo:</label>
-                <input type="text" id="reg-nombre" class="form-control" required minlength="3" placeholder="Ej. Ricardo Flores">
-              </div>
-              <div class="mb-3">
-                <label for="reg-empresa" class="form-label">Empresa o Constructora (Opcional):</label>
-                <input type="text" id="reg-empresa" class="form-control" placeholder="Ej. Constructora Arequipa S.A.C.">
-              </div>
-              <div class="mb-3">
-                <label for="reg-role" class="form-label">Perfil de Cuenta:</label>
-                <select id="reg-role" class="form-select">
-                  <option value="cliente">Cliente / Contratista</option>
-                  <option value="admin">Administrador de Catálogo</option>
-                </select>
-              </div>
-            </fieldset>
-            <fieldset class="mt-3">
-              <legend class="fs-6 fw-bold text-muted border-bottom pb-1">Credenciales Seguras</legend>
-              <div class="mb-3">
-                <label for="reg-email" class="form-label">Correo Electrónico:</label>
-                <input type="email" id="reg-email" class="form-control" required placeholder="usuario@dominio.com">
-              </div>
-              <div class="mb-3">
-                <label for="reg-password" class="form-label">Contraseña (mín. 8 caracteres, 1 mayúscula y 1 número):</label>
-                <input type="password" id="reg-password" class="form-control" required pattern="(?=.*\d)(?=.*[A-Z]).{8,}" placeholder="Ej. Obra2026">
-              </div>
-            </fieldset>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-            <button type="submit" class="btn btn-warning fw-bold">Crear Cuenta</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL NUEVO PRODUCTO / SERVICIO (ADMIN) -->
-  <div class="modal fade" id="newProductModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <form id="new-product-form">
-          <div class="modal-header bg-dark text-white">
-            <h5 class="modal-title">Agregar Producto o Servicio al Catálogo</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-          </div>
-          <div class="modal-body">
-            <div class="row g-2 mb-3">
-              <div class="col-4">
-                <label for="prod-codigo" class="form-label">Código:</label>
-                <input type="text" id="prod-codigo" class="form-control" required placeholder="ACB-003">
-              </div>
-              <div class="col-8">
-                <label for="prod-categoria" class="form-label">Especialidad:</label>
-                <select id="prod-categoria" class="form-select" required>
-                  <option value="Acabados de Construcción">Acabados de Construcción</option>
-                  <option value="Adhesivos, selladores y cintas">Adhesivos, selladores y cintas</option>
-                  <option value="Ascensores y Elevadores">Ascensores y Elevadores</option>
-                </select>
-              </div>
-            </div>
-            <div class="mb-3">
-              <label for="prod-nombre" class="form-label">Nombre del Producto/Servicio:</label>
-              <input type="text" id="prod-nombre" class="form-control" required>
-            </div>
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label for="prod-precio" class="form-label">Precio (S/):</label>
-                <input type="number" step="0.01" min="1" id="prod-precio" class="form-control" required>
-              </div>
-              <div class="col-6">
-                <label for="prod-unidad" class="form-label">Unidad de Medida:</label>
-                <input type="text" id="prod-unidad" class="form-control" required placeholder="Ej. m², Galón, Unidad">
-              </div>
-            </div>
-            <div class="mb-3">
-              <label for="prod-descripcion" class="form-label">Especificación Técnica:</label>
-              <textarea id="prod-descripcion" class="form-control" rows="2" required></textarea>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="submit" class="btn btn-dark">Guardar en PostgreSQL</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL PERFIL Y COTIZACIONES DEL USUARIO -->
-  <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-        <div class="modal-header bg-dark text-white">
-          <h5 class="modal-title"><i class="bi bi-person-badge text-warning"></i> Perfil Autenticado e Historial en PostgreSQL</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <div id="profile-details" class="p-3 bg-light rounded border mb-4"></div>
-          <h6 class="fw-bold mb-3">Cotizaciones Guardadas en Base de Datos</h6>
-          <div id="user-quotes-list" class="list-group"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="js/app.js"></script>
+  <script src="/js/app.js"></script>
 </body>
 </html>

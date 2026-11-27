@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const quoteController = require('../controllers/quoteController');
-const { requireAuth } = require('../middlewares/authMiddleware');
+const { requireAuth, requireAdmin } = require('../middlewares/authMiddleware');
 
-router.use(requireAuth);
+router.post('/', requireAuth, quoteController.crearCompra);
+router.get('/mis-compras', requireAuth, quoteController.misCompras);
 
-router.get('/', quoteController.getUserQuotes);
-router.post('/', quoteController.createQuote);
+// Dashboard Gerencial y Operativo
+router.get('/admin/dashboard', requireAdmin, quoteController.obtenerDashboardAdmin);
 
 module.exports = router;

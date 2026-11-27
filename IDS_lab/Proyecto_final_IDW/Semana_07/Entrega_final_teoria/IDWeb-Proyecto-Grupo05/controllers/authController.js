@@ -1,156 +1,161 @@
 const bcrypt = require('bcryptjs');
 const db = require('../database/db');
 
-// POST /api/auth/register
-exports.register = async (req, res, next) => {
+// Registro seguro: SIEMPRE crea el usuario como 'CLIENTE'
+exports.register = async (req, res) => {
   try {
-    const { nombre, email, password, empresa, role } = req.body;
+    const { nombre, email, password, solicita_admin } = req.body;
 
     if (!nombre || !email || !password) {
-      return res.status(400).json({
-        status: 'fail',
-        message: 'Nombre, correo electrónico y contraseña son obligatorios.'
-      });
+      return res.status(400).json({ ok: false, mensaje: 'Completa nombre, correo y contraseña.' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ ok: false, mensaje: 'La contraseña debe tener al menos 6 caracteres.' });
     }
 
-    if (password.length < 8) {
-      return res.status(400).json({
-        status: 'fail',
-        message: 'La contraseña debe tener al menos 8 caracteres.'
-      });
+    const emailLimpio = email.toLowerCase().trim();
+    const existe = await db.query('SELECT id FROM usuarios WHERE email = $1', [emailLimpio]);
+    if (existe.rows.length > 0) {
+      return res.status(409).json({ ok: false, mensaje: 'Ese correo electrónico ya está registrado.' });
     }
 
-    // Verificar si el correo ya existe usando consulta parametrizada ($1)
-    const userExists = await db.query('SELECT id FROM usuarios WHERE email = $1', [
-      email.trim().toLowerCase()
-    ]);
+    const passwordHash = await bcrypt.hash(password, 10);
+    const pideAdmin = Boolean(solicita_admin);
 
-    if (userExists.rows.length > 0) {
-      return res.status(409).json({
-        status: 'fail',
-        message: 'El correo electrónico ya está registrado.'
-      });
-    }
+    const result = await db.query(
+      `INSERT INTO usuarios (nombre, email, password_hash, rol, solicita_admin)
+       VALUES ($1, $2, $3, 'CLIENTE', $4)
+       RETURNING id, nombre, email, rol, solicita_admin`,
+      [nombre.trim(), emailLimpio, passwordHash, pideAdmin]
+    );
 
-    // Hashing unidireccional con salado (10 salt rounds)
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const validRole = role === 'admin' ? 'admin' : 'cliente';
+    const usuario = result.rows[0];
+    req.session.userId = usuario.id;
+    req.session.userRole = usuario.rol;
+    req.session.userName = usuario.nombre;
 
-    const insertQuery = `
-      INSERT INTO usuarios (nombre, email, empresa, role, password_hash)
-      VALUES ($1, $2, $3, $4, $5)
-      RETURNING id, nombre, email, empresa, role, creado_en
-    `;
-
-    const values = [
-      nombre.trim(),
-      email.trim().toLowerCase(),
-      empresa && empresa.trim() !== '' ? empresa.trim() : 'Cliente Particular',
-      validRole,
-      hashedPassword
-    ];
-
-    const result = await db.query(insertQuery, values);
-
-    res.status(201).json({
-      status: 'success',
-      message: 'Usuario registrado exitosamente en PostgreSQL.',
-      data: result.rows[0]
+    return res.status(201).json({
+      ok: true,
+      mensaje: pideAdmin
+        ? 'Cuenta creada como Cliente. Tu solicitud de Administrador queda pendiente de aprobación por Gerencia.'
+        : 'Cuenta creada exitosamente.',
+      usuario
     });
   } catch (error) {
-    next(error);
+    console.error('Error en register:', error);
+    return res.status(500).json({ ok: false, mensaje: 'Error interno al registrar usuario.' });
   }
 };
 
-// POST /api/auth/login
-exports.login = async (req, res, next) => {
+// Inicio de sesión
+exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
-
     if (!email || !password) {
-      return res.status(400).json({
-        status: 'fail',
-        message: 'Debe ingresar correo electrónico y contraseña.'
-      });
+      return res.status(400).json({ ok: false, mensaje: 'Ingresa correo y contraseña.' });
     }
 
-    const result = await db.query(
-      'SELECT id, nombre, email, empresa, role, password_hash FROM usuarios WHERE email = $1',
-      [email.trim().toLowerCase()]
-    );
-
+    const result = await db.query('SELECT * FROM usuarios WHERE email = $1', [email.toLowerCase().trim()]);
     if (result.rows.length === 0) {
-      return res.status(401).json({
-        status: 'fail',
-        message: 'Credenciales inválidas.'
-      });
+      return res.status(401).json({ ok: false, mensaje: 'Correo o contraseña incorrectos.' });
     }
 
-    const user = result.rows[0];
-    const isMatch = await bcrypt.compare(password, user.password_hash);
-
-    if (!isMatch) {
-      return res.status(401).json({
-        status: 'fail',
-        message: 'Credenciales inválidas.'
-      });
+    const usuario = result.rows[0];
+    const valido = await bcrypt.compare(password, usuario.password_hash);
+    if (!valido) {
+      return res.status(401).json({ ok: false, mensaje: 'Correo o contraseña incorrectos.' });
     }
 
-    // Guardar estado de sesión en el servidor
-    req.session.userId = user.id;
-    req.session.userName = user.nombre;
-    req.session.userEmail = user.email;
-    req.session.role = user.role;
+    req.session.userId = usuario.id;
+    req.session.userRole = usuario.rol;
+    req.session.userName = usuario.nombre;
 
-    const { password_hash, ...safeUser } = user;
-
-    res.status(200).json({
-      status: 'success',
-      message: 'Inicio de sesión exitoso.',
-      data: safeUser
+    return res.json({
+      ok: true,
+      mensaje: `Bienvenido, ${usuario.nombre}`,
+      usuario: {
+        id: usuario.id,
+        nombre: usuario.nombre,
+        email: usuario.email,
+        rol: usuario.rol,
+        solicita_admin: usuario.solicita_admin
+      }
     });
   } catch (error) {
-    next(error);
+    console.error('Error en login:', error);
+    return res.status(500).json({ ok: false, mensaje: 'Error interno al iniciar sesión.' });
   }
 };
 
-// GET /api/auth/perfil (Ruta protegida)
-exports.getProfile = async (req, res, next) => {
+// Verificar sesión activa
+exports.me = async (req, res) => {
+  if (!req.session || !req.session.userId) {
+    return res.json({ ok: false, autenticado: false });
+  }
   try {
     const result = await db.query(
-      'SELECT id, nombre, email, empresa, role, creado_en FROM usuarios WHERE id = $1',
+      'SELECT id, nombre, email, rol, solicita_admin FROM usuarios WHERE id = $1',
       [req.session.userId]
     );
-
     if (result.rows.length === 0) {
-      return res.status(404).json({
-        status: 'fail',
-        message: 'Usuario no encontrado.'
-      });
+      return res.json({ ok: false, autenticado: false });
     }
-
-    res.status(200).json({
-      status: 'success',
-      data: result.rows[0]
-    });
+    req.session.userRole = result.rows[0].rol;
+    return res.json({ ok: true, autenticado: true, usuario: result.rows[0] });
   } catch (error) {
-    next(error);
+    return res.status(500).json({ ok: false, mensaje: 'Error verificando sesión.' });
   }
 };
 
-// POST /api/auth/logout (Ruta protegida)
+// Cerrar sesión
 exports.logout = (req, res) => {
-  req.session.destroy((err) => {
-    if (err) {
-      return res.status(500).json({
-        status: 'error',
-        message: 'Error al cerrar la sesión.'
-      });
-    }
+  req.session.destroy(() => {
     res.clearCookie('connect.sid');
-    return res.status(200).json({
-      status: 'success',
-      message: 'Sesión cerrada correctamente.'
-    });
+    res.json({ ok: true, mensaje: 'Sesión cerrada correctamente.' });
   });
+};
+
+// EXCLUSIVO SUPER_ADMIN: Cambiar rol entre CLIENTE y ADMIN (o rechazar solicitud)
+exports.cambiarRolUsuario = async (req, res) => {
+  try {
+    const targetId = parseInt(req.params.id, 10);
+    const { nuevoRol } = req.body; // 'ADMIN' o 'CLIENTE'
+
+    if (!['ADMIN', 'CLIENTE'].includes(nuevoRol)) {
+      return res.status(400).json({ ok: false, mensaje: 'Rol inválido. Solo se permite ADMIN o CLIENTE.' });
+    }
+
+    if (targetId === req.session.userId) {
+      return res.status(400).json({ ok: false, mensaje: 'El Gerente General no puede degradar su propia cuenta.' });
+    }
+
+    // Verificar que no se intente modificar a otro SUPER_ADMIN
+    const check = await db.query('SELECT rol, nombre FROM usuarios WHERE id = $1', [targetId]);
+    if (check.rows.length === 0) {
+      return res.status(404).json({ ok: false, mensaje: 'Usuario no encontrado.' });
+    }
+    if (check.rows[0].rol === 'SUPER_ADMIN') {
+      return res.status(403).json({ ok: false, mensaje: 'No se puede modificar el rol de un Gerente General.' });
+    }
+
+    const updated = await db.query(
+      `UPDATE usuarios
+       SET rol = $1, solicita_admin = FALSE
+       WHERE id = $2
+       RETURNING id, nombre, email, rol, solicita_admin`,
+      [nuevoRol, targetId]
+    );
+
+    return res.json({
+      ok: true,
+      mensaje:
+        nuevoRol === 'ADMIN'
+          ? `${updated.rows[0].nombre} ahora es Administrador.`
+          : `${updated.rows[0].nombre} fue pasado a perfil Cliente.`,
+      usuario: updated.rows[0]
+    });
+  } catch (error) {
+    console.error('Error cambiando rol:', error);
+    return res.status(500).json({ ok: false, mensaje: 'Error al actualizar el rol del usuario.' });
+  }
 };
