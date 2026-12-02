@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONSTRUTECH G05 — Ingeniería, Acabados y Transporte Vertical</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <span class="brand-icon">🏗️</span>
+        <span class="brand-title">CONSTRUTECH <strong>G05</strong></span>
+      </div>
+
+      <div id="badge-rol" class="role-badge hidden"></div>
+
+      <div class="nav-actions">
+        <button id="btn-abrir-carrito" class="btn btn-outline-light">
+          🛒 Carrito (<span id="contador-carrito">0</span>)
+        </button>
+        <div id="auth-guest" class="auth-buttons">
+          <button class="btn btn-light" onclick="abrirModal('modal-login')">Ingresar</button>
+          <button class="btn btn-warning" onclick="abrirModal('modal-register')">Registrarse</button>
+        </div>
+        <div id="auth-user" class="auth-buttons hidden">
+          <span id="nombre-usuario-nav" class="user-label"></span>
+          <button id="btn-logout" class="btn btn-danger btn-sm">Salir</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- VISTA 1: CLIENTE Y PÚBLICO GENERAL                                      -->
+  <!-- ======================================================================= -->
+  <main id="vista-cliente" class="container">
+    <section class="hero">
+      <h1>Soluciones Técnicas para Construcción e Ingeniería</h1>
+      <p>Acabados arquitectónicos, adhesivos estructurales y transporte vertical con stock en tiempo real desde PostgreSQL.</p>
+      <div class="filtros">
+        <button class="chip active" data-cat="TODOS">Todos</button>
+        <button class="chip" data-cat="OFERTAS">🔥 Ofertas Activas</button>
+        <button class="chip" data-cat="Acabados Arquitectónicos">Acabados Arquitectónicos</button>
+        <button class="chip" data-cat="Adhesivos Técnicos">Adhesivos Técnicos</button>
+        <button class="chip" data-cat="Transporte Vertical">Transporte Vertical</button>
+      </div>
+    </section>
+
+    <section id="grid-productos" class="products-grid"></section>
+
+    <section class="sedes-section">
+      <h2>📍 Nuestras Sedes Físicas en Arequipa</h2>
+      <div id="grid-tiendas" class="sedes-grid"></div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VISTA 2: PANEL DE ADMINISTRACIÓN / GERENCIA GENERAL (ADMIN/SUPER_ADMIN) -->
+  <!-- ======================================================================= -->
+  <main id="vista-admin" class="container hidden">
+    <section class="admin-banner">
+      <h1 id="titulo-panel-admin">Panel Administrativo — CONSTRUTECH G05</h1>
+      <p>Monitoreo de ventas, rotación de inventario, clientes y ofertas en tiempo real.</p>
+    </section>
+
+    <!-- TARJETAS KPI -->
+    <section class="kpi-grid">
+      <div class="kpi-card border-orange">
+        <span class="kpi-label">VENTAS REALIZADAS</span>
+        <strong id="kpi-pedidos" class="kpi-value">0 pedidos</strong>
+      </div>
+      <div class="kpi-card border-blue">
+        <span class="kpi-label">INGRESOS TOTALES</span>
+        <strong id="kpi-ingresos" class="kpi-value">S/ 0.00</strong>
+      </div>
+      <div id="card-kpi-costos" class="kpi-card border-red hidden">
+        <span class="kpi-label">COSTOS DE MERCADERÍA (GERENCIA)</span>
+        <strong id="kpi-costos" class="kpi-value">S/ 0.00</strong>
+      </div>
+      <div id="card-kpi-ganancia" class="kpi-card border-green hidden">
+        <span class="kpi-label">GANANCIA NETA REAL (GERENCIA)</span>
+        <strong id="kpi-ganancia" class="kpi-value">S/ 0.00</strong>
+      </div>
+    </section>
+
+    <!-- PESTAÑAS DEL PANEL -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" onclick="cambiarTab('tab-stock', this)">📦 Stock, Ofertas y Productos</button>
+      <button class="tab-btn" onclick="cambiarTab('tab-ventas', this)">📊 Más/Menos Vendidos</button>
+      <button class="tab-btn" onclick="cambiarTab('tab-clientes', this)">👥 Clientes Top Consumo</button>
+      <button id="btn-tab-gerencia" class="tab-btn hidden" onclick="cambiarTab('tab-gerencia', this)">👑 Gerencia: Administradores</button>
+    </div>
+
+    <!-- TAB 1: STOCK Y NUEVO PRODUCTO -->
+    <section id="tab-stock" class="tab-panel active">
+      <div class="admin-two-col">
+        <div class="card">
+          <h3>⚠️ Control de Stock y Ofertas</h3>
+          <div id="lista-stock-admin"></div>
+        </div>
+
+        <div class="card">
+          <h3>➕ Agregar Nuevo Producto al Catálogo</h3>
+          <form id="form-nuevo-producto">
+            <div class="form-row">
+              <input type="text" id="prod-codigo" placeholder="Código (ej. ACA-010)" required />
+              <select id="prod-categoria">
+                <option value="Acabados Arquitectónicos">Acabados Arquitectónicos</option>
+                <option value="Adhesivos Técnicos">Adhesivos Técnicos</option>
+                <option value="Transporte Vertical">Transporte Vertical</option>
+              </select>
+            </div>
+            <input type="text" id="prod-nombre" placeholder="Nombre del material o equipo" required />
+            <input type="text" id="prod-unidad" placeholder="Unidad (ej. Bolsa 25kg, Galón, Equipo)" required />
+            <textarea id="prod-descripcion" rows="2" placeholder="Descripción técnica detallada..."></textarea>
+            <div class="form-row">
+              <input type="number" step="0.01" id="prod-costo" placeholder="Costo interno (S/)" required />
+              <input type="number" step="0.01" id="prod-precio" placeholder="Precio venta (S/)" required />
+              <input type="number" id="prod-stock" placeholder="Stock inicial" required />
+            </div>
+            <button type="submit" class="btn btn-primary full-width">Guardar Producto en PostgreSQL</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RANKING PRODUCTOS -->
+    <section id="tab-ventas" class="tab-panel hidden">
+      <div class="card">
+        <h3>📊 Rotación de Productos (Más Vendidos vs. Menos Vendidos)</h3>
+        <table>
+          <thead>
+            <tr><th>Código</th><th>Producto</th><th>Unidades Vendidas</th><th>Stock Actual</th></tr>
+          </thead>
+          <tbody id="tbody-ranking-productos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: CLIENTES -->
+    <section id="tab-clientes" class="tab-panel hidden">
+      <div class="card">
+        <h3>👥 Clientes Registrados y Consumo Total</h3>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Pedidos</th><th>Total Comprado</th></tr>
+          </thead>
+          <tbody id="tbody-clientes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: GERENCIA ADMINISTRADORES (SOLO SUPER_ADMIN) -->
+    <section id="tab-gerencia" class="tab-panel hidden">
+      <div class="card">
+        <h3>👑 Gestión de Roles y Aprobación de Administradores</h3>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Rol Actual</th><th>Solicitud</th><th>Acción</th></tr>
+          </thead>
+          <tbody id="tbody-usuarios-roles"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL LOGIN -->
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-modal" onclick="cerrarModal('modal-login')">&times;</span>
+      <h2>Iniciar Sesión</h2>
+      <form id="form-login">
+        <input type="email" id="login-email" placeholder="Correo electrónico" required />
+        <div class="password-wrapper">
+          <input type="password" id="login-password" placeholder="Contraseña" required />
+          <button type="button" class="toggle-pass" onclick="togglePassword('login-password')">👁️</button>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL REGISTRO -->
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-modal" onclick="cerrarModal('modal-register')">&times;</span>
+      <h2>Crear Cuenta</h2>
+      <form id="form-register">
+        <input type="text" id="reg-nombre" placeholder="Nombre completo" required />
+        <input type="email" id="reg-email" placeholder="Correo electrónico" required />
+        <div class="password-wrapper">
+          <input type="password" id="reg-password" placeholder="Contraseña" required />
+          <button type="button" class="toggle-pass" onclick="togglePassword('reg-password')">👁️</button>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="reg-solicita-admin" /> Solicitar acceso como Administrador
+        </label>
+        <button type="submit" class="btn btn-warning full-width">Registrarme</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CARRITO -->
+  <div id="modal-carrito" class="modal hidden">
+    <div class="modal-content modal-lg">
+      <span class="close-modal" onclick="cerrarModal('modal-carrito')">&times;</span>
+      <h2>🛒 Carrito de Cotización y Compra</h2>
+      <div id="lista-carrito"></div>
+
+      <div class="entrega-box">
+        <label>Modalidad de Entrega:</label>
+        <select id="tipo-entrega" onchange="actualizarTotalesCarrito()">
+          <option value="RECOJO">Recojo en Tienda (Gratis)</option>
+          <option value="DELIVERY">Envío a Domicilio / Obra</option>
+        </select>
+
+        <div id="box-tienda">
+          <select id="select-tienda"></select>
+        </div>
+
+        <div id="box-delivery" class="hidden">
+          <select id="select-distrito" onchange="actualizarTotalesCarrito()">
+            <option value="Cercado|15">Cercado Arequipa (S/ 15.00)</option>
+            <option value="Cayma|20">Cayma / Yanahuara (S/ 20.00)</option>
+            <option value="Cerro Colorado|25">Cerro Colorado (S/ 25.00)</option>
+            <option value="JLByR|18">J.L. Bustamante y Rivero (S/ 18.00)</option>
+          </select>
+          <input type="text" id="direccion-envio" placeholder="Dirección exacta de entrega..." />
+        </div>
+      </div>
+
+      <div class="resumen-totales">
+        <p>Subtotal: <strong id="cart-subtotal">S/ 0.00</strong></p>
+        <p>IGV (18%): <strong id="cart-igv">S/ 0.00</strong></p>
+        <p>Envío: <strong id="cart-envio">S/ 0.00</strong></p>
+        <h3>Total a Pagar: <span id="cart-total">S/ 0.00</span></h3>
+      </div>
+
+      <button id="btn-confirmar-compra" class="btn btn-primary full-width">Confirmar Pedido</button>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
